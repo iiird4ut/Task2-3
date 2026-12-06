@@ -11,6 +11,22 @@ public class Election {
     }
 
     public void addBallot(Ballot ballot) {
+        List<Candidate> preferences = ballot.getPreferences();
+
+        if (preferences.size() != candidates.size()) {
+            throw new IllegalArgumentException("Неверное количество кандидатов");
+        }
+
+        for (Candidate candidate : preferences) {
+            if (!candidates.contains(candidate)) {
+                throw new IllegalArgumentException("Неизвестный кандидат");
+            }
+
+            if (preferences.indexOf(candidate) != preferences.lastIndexOf(candidate)) {
+                throw new IllegalArgumentException("Кандидат указан несколько раз");
+            }
+        }
+
         ballots.add(ballot);
     }
 
