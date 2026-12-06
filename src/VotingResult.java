@@ -1,19 +1,20 @@
+import java.util.List;
 import java.util.Map;
 
 public class VotingResult {
     private Map<Candidate, Integer> scores;
-    private Candidate winner;
+    private List<Candidate> winners;
 
-    public VotingResult(Map<Candidate, Integer> scores, Candidate winner) {
+    public VotingResult(Map<Candidate, Integer> scores, List<Candidate> winners) {
         this.scores = scores;
-        this.winner = winner;
+        this.winners = winners;
     }
 
     public Map<Candidate, Integer> getScores() {
         return scores;
     }
 
-    public Candidate getWinner() {
-        return winner;
+    public List<Candidate> getWinners() {
+        return winners;
     }
 }
