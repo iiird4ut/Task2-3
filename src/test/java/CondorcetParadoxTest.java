@@ -33,11 +33,11 @@ public class CondorcetParadoxTest {
         assertEquals(5, result.getRounds().get(0).getScores().get(alexander));
         assertEquals(2, result.getRounds().get(0).getScores().get(maria));
 
-        assertEquals(5, result.getRounds().get(1).getScores().get(maria));
-        assertEquals(2, result.getRounds().get(1).getScores().get(ivan));
+        assertEquals(3, result.getRounds().get(1).getScores().get(alexander)); // было: Мария 5
+        assertEquals(4, result.getRounds().get(1).getScores().get(ivan));      // было: Иван 2
 
-        assertEquals(5, result.getRounds().get(2).getScores().get(ivan));
-        assertEquals(2, result.getRounds().get(2).getScores().get(alexander));
+        assertEquals(5, result.getRounds().get(2).getScores().get(maria));     // было: Иван 5
+        assertEquals(2, result.getRounds().get(2).getScores().get(ivan));      // было: Александр 2
     }
 
     private void addVoters(

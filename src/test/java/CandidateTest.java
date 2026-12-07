@@ -1,6 +1,6 @@
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class CandidateTest {
@@ -33,5 +33,12 @@ public class CandidateTest {
         Candidate candidate = new Candidate("  Мария  ");
 
         assertEquals("Мария", candidate.getName());
+    }
+
+    @Test
+    public void testEqualsByName() {
+        assertEquals(new Candidate("Иван"), new Candidate(" Иван "));
+        assertEquals(new Candidate("Иван").hashCode(), new Candidate("Иван").hashCode());
+        assertNotEquals(new Candidate("Иван"), new Candidate("Мария"));
     }
 }
