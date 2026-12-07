@@ -1,3 +1,4 @@
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -72,8 +73,10 @@ public class Main {
         System.out.println("1. Относительное большинство");
         System.out.println("2. Метод Борда");
         System.out.println("3. Два тура");
+        System.out.println("4. Метод Кондорсе");
+        System.out.println("5. Передаваемый голос (STV)");
 
-        int choice = readInt(scanner, "Ваш выбор: ", 1, 3);
+        int choice = readInt(scanner, "Ваш выбор: ", 1, 5);
 
         VotingMethod method;
 
@@ -81,8 +84,12 @@ public class Main {
             method = new MajorityMethod();
         } else if (choice == 2) {
             method = new BordaMethod();
-        } else {
+        } else if (choice == 3) {
             method = new TwoRoundMethod();
+        } else if (choice == 4) {
+            method = new CondorcetMethod();
+        } else {
+            method = new STVMethod();
         }
 
         VotingResult result = election.calculateResult(method);
@@ -109,8 +116,12 @@ public class Main {
 
         System.out.println("\nИТОГОВЫЙ РЕЗУЛЬТАТ");
 
-        for (Candidate winner : result.getWinners()) {
-            System.out.println("Победитель: " + winner.getName());
+        if (result.getWinners().isEmpty()) {
+            System.out.println("Победитель не определён");
+        } else {
+            for (Candidate winner : result.getWinners()) {
+                System.out.println("Победитель: " + winner.getName());
+            }
         }
 
         System.out.println("\nЖУРНАЛ СОБЫТИЙ");

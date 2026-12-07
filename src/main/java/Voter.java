@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 public class Voter {
@@ -14,11 +15,13 @@ public class Voter {
             throw new IllegalArgumentException("Список предпочтений не может быть пустым");
         }
 
-        if (preferences.contains(null)) {
-            throw new IllegalArgumentException("Список содержит пустого кандидата");
+        for (Candidate candidate : preferences) {
+            if (candidate == null) {
+                throw new IllegalArgumentException("Список содержит пустого кандидата");
+            }
         }
 
-        if (preferences.size() != new java.util.HashSet<>(preferences).size()) {
+        if (preferences.size() != new HashSet<>(preferences).size()) {
             throw new IllegalArgumentException("Кандидаты не должны повторяться");
         }
 

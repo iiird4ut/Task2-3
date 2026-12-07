@@ -17,8 +17,10 @@ public class District {
             throw new IllegalArgumentException("Список кандидатов не может быть пустым");
         }
 
-        if (candidates.contains(null)) {
-            throw new IllegalArgumentException("Список содержит пустого кандидата");
+        for (Candidate candidate : candidates) {
+            if (candidate == null) {
+                throw new IllegalArgumentException("Список содержит пустого кандидата");
+            }
         }
 
         Set<Candidate> uniqueCandidates = new HashSet<>(candidates);
