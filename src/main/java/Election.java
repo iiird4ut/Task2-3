@@ -1,6 +1,6 @@
 package main.java;
+
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -8,6 +8,7 @@ import java.util.Set;
 public class Election {
     private final List<Candidate> candidates;
     private final List<Ballot> ballots;
+    private final VotingJournal journal;
 
     public Election(List<Candidate> candidates) {
         if (candidates == null || candidates.isEmpty()) {
@@ -24,11 +25,9 @@ public class Election {
             throw new IllegalArgumentException("Кандидаты не должны повторяться");
         }
 
-        this.candidates = Collections.unmodifiableList(
-                new ArrayList<>(candidates)
-        );
-
+        this.candidates = new ArrayList<>(candidates);
         this.ballots = new ArrayList<>();
+        this.journal = new VotingJournal();
     }
 
     public void addBallot(Ballot ballot) {
@@ -53,13 +52,35 @@ public class Election {
         }
 
         ballots.add(ballot);
+
+        VotingEvent event = new VotingEvent(
+                "Добавлен бюллетень №" + ballots.size()
+        );
+
+        journal.addEvent(event);
+    }
+
+    public VotingResult calculateResult(VotingMethod method) {
+        if (method == null) {
+            throw new IllegalArgumentException("Метод голосования не может быть null");
+        }
+
+        VotingResult result = method.calculate(this);
+
+        journal.addEvent(new VotingEvent("Подсчёт голосов завершён"));
+
+        return result;
     }
 
     public List<Candidate> getCandidates() {
-        return candidates;
+        return new ArrayList<>(candidates);
     }
 
     public List<Ballot> getBallots() {
-        return Collections.unmodifiableList(new ArrayList<>(ballots));
+        return new ArrayList<>(ballots);
+    }
+
+    public List<VotingEvent> getEvents() {
+        return journal.getEvents();
     }
 }

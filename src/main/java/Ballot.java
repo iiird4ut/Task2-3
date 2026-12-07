@@ -1,7 +1,7 @@
 package main.java;
 
+
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class Ballot {
@@ -16,12 +16,10 @@ public class Ballot {
             throw new IllegalArgumentException("Бюллетень содержит пустого кандидата");
         }
 
-        this.preferences = Collections.unmodifiableList(
-                new ArrayList<>(preferences)
-        );
+        this.preferences = new ArrayList<>(preferences);
     }
 
     public List<Candidate> getPreferences() {
-        return preferences;
+        return new ArrayList<>(preferences);
     }
 }
