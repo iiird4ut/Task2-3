@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,7 +24,6 @@ public class BordaMethod implements VotingMethod {
             }
         }
 
-        Candidate winner = null;
         int maxScore = -1;
 
         for (Candidate candidate : election.getCandidates()) {
@@ -31,10 +31,17 @@ public class BordaMethod implements VotingMethod {
 
             if (score > maxScore) {
                 maxScore = score;
-                winner = candidate;
             }
         }
 
-        return new VotingResult(scores, winner);
+        List<Candidate> winners = new ArrayList<>();
+
+        for (Candidate candidate : election.getCandidates()) {
+            if (scores.get(candidate) == maxScore) {
+                winners.add(candidate);
+            }
+        }
+
+        return new VotingResult(scores, winners);
     }
 }
