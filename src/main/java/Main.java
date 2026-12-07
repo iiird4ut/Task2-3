@@ -1,6 +1,5 @@
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Scanner;
 
 public class Main {
@@ -9,84 +8,112 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
 
         List<Candidate> candidates = new ArrayList<>();
+
         candidates.add(new Candidate("Александр"));
         candidates.add(new Candidate("Мария"));
         candidates.add(new Candidate("Иван"));
 
-        Election election = new Election("Центральный округ", candidates);
+        Election election = new Election(
+                "Центральный округ",
+                candidates
+        );
 
-        System.out.println("=== СИСТЕМА ГОЛОСОВАНИЯ ===");
-
-        System.out.println("\nКандидаты:");
-
-        for (int i = 0; i < candidates.size(); i++) {
-            System.out.println((i + 1) + ". " + candidates.get(i).getName());
-        }
-
-        int voterCount = readInt(scanner, "\nКоличество участников: ", 1, Integer.MAX_VALUE);
+        int voterCount = readInt(
+                scanner,
+                "Введите количество избирателей: ",
+                1,
+                100
+        );
 
         for (int i = 0; i < voterCount; i++) {
-            System.out.println("\nУчастник №" + (i + 1));
+            System.out.println("\nИзбиратель №" + (i + 1));
 
             List<Candidate> preferences = new ArrayList<>();
 
+            System.out.println("Укажите предпочтения кандидатов:");
+
+            for (int j = 0; j < candidates.size(); j++) {
+                System.out.println(
+                        (j + 1) + ". " + candidates.get(j).getName()
+                );
+            }
+
             for (int j = 0; j < candidates.size(); j++) {
                 while (true) {
-                    int number = readInt(
+                    int choice = readInt(
                             scanner,
-                            "Выберите кандидата на " + (j + 1) + "-е место: ",
+                            "Место №" + (j + 1) + ": ",
                             1,
                             candidates.size()
                     );
 
-                    Candidate candidate = candidates.get(number - 1);
+                    Candidate selected = candidates.get(choice - 1);
 
-                    if (preferences.contains(candidate)) {
-                        System.out.println("Этот кандидат уже выбран.");
+                    if (preferences.contains(selected)) {
+                        System.out.println(
+                                "Этот кандидат уже выбран. Выберите другого."
+                        );
                     } else {
-                        preferences.add(candidate);
+                        preferences.add(selected);
                         break;
                     }
                 }
             }
 
-            Voter voter = new Voter("Участник №" + (i + 1), preferences);
+            Voter voter = new Voter(
+                    "Участник №" + (i + 1),
+                    preferences
+            );
+
             election.addBallot(new Ballot(voter));
         }
 
-        System.out.println("\nВыберите метод подсчёта:");
-        System.out.println("1. Метод большинства");
+        System.out.println("\nВыберите метод голосования:");
+        System.out.println("1. Относительное большинство");
         System.out.println("2. Метод Борда");
+        System.out.println("3. Два тура");
 
-        int choice = readInt(scanner, "Ваш выбор: ", 1, 2);
+        int choice = readInt(scanner, "Ваш выбор: ", 1, 3);
 
         VotingMethod method;
 
         if (choice == 1) {
             method = new MajorityMethod();
-        } else {
+        } else if (choice == 2) {
             method = new BordaMethod();
+        } else {
+            method = new TwoRoundMethod();
         }
 
         VotingResult result = election.calculateResult(method);
 
-        System.out.println("\n=== РЕЗУЛЬТАТЫ ===");
+        System.out.println("\nРЕЗУЛЬТАТЫ ГОЛОСОВАНИЯ");
 
-        Map<Candidate, Integer> scores = result.getScores();
+        for (VotingRound round : result.getRounds()) {
+            System.out.println("\n" + round.getName());
 
-        for (Candidate candidate : candidates) {
-            System.out.println(
-                    candidate.getName() + ": " + scores.get(candidate) + " баллов"
-            );
+            for (Candidate candidate : candidates) {
+                int score = round.getScores().get(candidate);
+
+                System.out.println(
+                        candidate.getName() + ": " + score
+                );
+            }
+
+            System.out.println("Победители тура:");
+
+            for (Candidate winner : round.getWinners()) {
+                System.out.println(winner.getName());
+            }
         }
 
-        System.out.println("\nПобедители:");
+        System.out.println("\nИТОГОВЫЙ РЕЗУЛЬТАТ");
 
         for (Candidate winner : result.getWinners()) {
-            System.out.println(winner.getName());
+            System.out.println("Победитель: " + winner.getName());
         }
 
-        System.out.println("\n=== ЖУРНАЛ СОБЫТИЙ ===");
+        System.out.println("\nЖУРНАЛ СОБЫТИЙ");
 
         for (VotingEvent event : election.getEvents()) {
             System.out.println(event.getDescription());
@@ -95,20 +122,30 @@ public class Main {
         scanner.close();
     }
 
-    private static int readInt(Scanner scanner, String message, int min, int max) {
+    public static int readInt(
+            Scanner scanner,
+            String message,
+            int min,
+            int max
+    ) {
         while (true) {
             System.out.print(message);
 
-            try {
-                int value = Integer.parseInt(scanner.nextLine());
+            String input = scanner.nextLine();
 
-                if (value >= min && value <= max) {
-                    return value;
+            try {
+                int number = Integer.parseInt(input);
+
+                if (number >= min && number <= max) {
+                    return number;
                 }
 
-                System.out.println("Введите число от " + min + " до " + max + ".");
+                System.out.println(
+                        "Введите число от " + min + " до " + max
+                );
+
             } catch (NumberFormatException e) {
-                System.out.println("Введите целое число.");
+                System.out.println("Введите целое число");
             }
         }
     }

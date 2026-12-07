@@ -42,6 +42,10 @@ public class BordaMethod implements VotingMethod {
             }
         }
 
-        return new VotingResult(scores, winners);
+        List<VotingRound> rounds = new ArrayList<>();
+
+        rounds.add(new VotingRound("Итоговый подсчёт", scores, winners));
+
+        return new VotingResult(scores, winners, rounds);
     }
 }
