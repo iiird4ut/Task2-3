@@ -1,44 +1,80 @@
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 public class VotingComparison {
 
-    private final List<VotingMethod> methods;
+    private final Map<String, VotingMethod> methods;
 
     public VotingComparison() {
-        methods = new ArrayList<>();
+        methods = new LinkedHashMap<>();
 
-        methods.add(new MajorityMethod());
-        methods.add(new TwoRoundMethod());
-        methods.add(new BordaMethod());
-        methods.add(new CondorcetMethod());
-        methods.add(new STVMethod());
+        methods.put("Относительное большинство", new MajorityMethod());
+        methods.put("Два тура", new TwoRoundMethod());
+        methods.put("Борда", new BordaMethod());
+        methods.put("Кондорсе", new CondorcetMethod());
+        methods.put("STV", new STVMethod());
     }
 
     public List<VotingResult> compare(Election election) {
+        return new ArrayList<>(compareByMethod(election).values());
+    }
+
+    public Map<String, VotingResult> compareByMethod(Election election) {
         if (election == null) {
             throw new IllegalArgumentException("Выборы не могут быть null");
         }
 
-        List<VotingResult> results = new ArrayList<>();
-
-        for (VotingMethod method : methods) {
-            results.add(method.calculate(election));
-        }
-
-        return results;
+        return methods.entrySet()
+                .stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey,
+                        entry -> entry.getValue().calculate(election),
+                        (first, second) -> first,
+                        LinkedHashMap::new
+                ));
     }
 
     public List<String> getMethodNames() {
-        List<String> names = new ArrayList<>();
+        return new ArrayList<>(methods.keySet());
+    }
 
-        names.add("Относительное большинство");
-        names.add("Два тура");
-        names.add("Борда");
-        names.add("Кондорсе");
-        names.add("STV");
+    public Map<Integer, List<String>> groupByWinnerCount(
+            Map<String, VotingResult> results
+    ) {
+        return results.entrySet()
+                .stream()
+                .collect(Collectors.groupingBy(
+                        entry -> entry.getValue().getWinners().size(),
+                        LinkedHashMap::new,
+                        Collectors.mapping(
+                                Map.Entry::getKey,
+                                Collectors.toList()
+                        )
+                ));
+    }
 
-        return names;
+    public Map<Boolean, List<String>> partitionByHasWinner(
+            Map<String, VotingResult> results
+    ) {
+        return results.entrySet()
+                .stream()
+                .collect(Collectors.partitioningBy(
+                        entry -> !entry.getValue().getWinners().isEmpty(),
+                        Collectors.mapping(
+                                Map.Entry::getKey,
+                                Collectors.toList()
+                        )
+                ));
+    }
+
+    public int getTotalWinnerCount(Map<String, VotingResult> results) {
+        return results.values()
+                .stream()
+                .mapToInt(result -> result.getWinners().size())
+                .sum();
     }
 }

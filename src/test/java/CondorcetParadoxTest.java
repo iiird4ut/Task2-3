@@ -1,5 +1,4 @@
 import org.junit.jupiter.api.Test;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,21 +19,25 @@ public class CondorcetParadoxTest {
         candidates.add(maria);
         candidates.add(ivan);
 
-        Election election = new Election(
-                "Тестовый округ",
-                candidates
-        );
+        Election election = new Election("Тестовый округ", candidates);
 
         addVoters(election, 3, alexander, maria, ivan);
         addVoters(election, 2, maria, ivan, alexander);
         addVoters(election, 2, ivan, alexander, maria);
 
-        VotingResult result = election.calculateResult(
-                new CondorcetMethod()
-        );
+        VotingResult result = election.calculateResult(new CondorcetMethod());
 
         assertTrue(result.getWinners().isEmpty());
         assertEquals(3, result.getRounds().size());
+
+        assertEquals(5, result.getRounds().get(0).getScores().get(alexander));
+        assertEquals(2, result.getRounds().get(0).getScores().get(maria));
+
+        assertEquals(5, result.getRounds().get(1).getScores().get(maria));
+        assertEquals(2, result.getRounds().get(1).getScores().get(ivan));
+
+        assertEquals(5, result.getRounds().get(2).getScores().get(ivan));
+        assertEquals(2, result.getRounds().get(2).getScores().get(alexander));
     }
 
     private void addVoters(
@@ -51,10 +54,7 @@ public class CondorcetParadoxTest {
             preferences.add(second);
             preferences.add(third);
 
-            Voter voter = new Voter(
-                    "Избиратель",
-                    preferences
-            );
+            Voter voter = new Voter("Избиратель " + i, preferences);
 
             election.addBallot(new Ballot(voter));
         }

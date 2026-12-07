@@ -1,3 +1,4 @@
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -64,8 +65,10 @@ public class TwoRoundMethod implements VotingMethod {
 
         finalists.sort(
                 Comparator.comparingInt(
-                        (Candidate candidate) -> firstRoundScores.get(candidate)
-                ).reversed()
+                                (Candidate candidate) -> firstRoundScores.get(candidate)
+                        )
+                        .reversed()
+                        .thenComparing(Candidate::getName)
         );
 
         finalists = new ArrayList<>(finalists.subList(0, 2));
