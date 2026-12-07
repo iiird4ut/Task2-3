@@ -1,22 +1,21 @@
-package main.java;
-
-
 import java.util.ArrayList;
 import java.util.List;
 
 public class Ballot {
+    private final Voter voter;
     private final List<Candidate> preferences;
 
-    public Ballot(List<Candidate> preferences) {
-        if (preferences == null || preferences.isEmpty()) {
-            throw new IllegalArgumentException("Бюллетень не может быть пустым");
+    public Ballot(Voter voter) {
+        if (voter == null) {
+            throw new IllegalArgumentException("Избиратель не может быть null");
         }
 
-        if (preferences.contains(null)) {
-            throw new IllegalArgumentException("Бюллетень содержит пустого кандидата");
-        }
+        this.voter = voter;
+        this.preferences = new ArrayList<>(voter.getPreferences());
+    }
 
-        this.preferences = new ArrayList<>(preferences);
+    public Voter getVoter() {
+        return voter;
     }
 
     public List<Candidate> getPreferences() {

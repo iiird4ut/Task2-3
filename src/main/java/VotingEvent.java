@@ -1,5 +1,3 @@
-package main.java;
-
 public class VotingEvent {
     private final String description;
 
