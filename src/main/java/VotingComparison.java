@@ -1,4 +1,3 @@
-
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -12,11 +11,9 @@ public class VotingComparison {
     public VotingComparison() {
         methods = new LinkedHashMap<>();
 
-        methods.put("Относительное большинство", new MajorityMethod());
-        methods.put("Два тура", new TwoRoundMethod());
-        methods.put("Борда", new BordaMethod());
-        methods.put("Кондорсе", new CondorcetMethod());
-        methods.put("STV", new STVMethod());
+        for (String name : VotingMethodFactory.getMethodNames()) {
+            methods.put(name, VotingMethodFactory.create(name));
+        }
     }
 
     public List<VotingResult> compare(Election election) {

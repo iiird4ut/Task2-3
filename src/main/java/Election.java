@@ -1,3 +1,4 @@
+
 import java.util.List;
 
 public class Election {
@@ -12,11 +13,9 @@ public class Election {
     public void addBallot(Ballot ballot) {
         district.addBallot(ballot);
 
-        VotingEvent event = new VotingEvent(
-                "Добавлен бюллетень №" + district.getBallots().size()
+        journal.addEvent(
+                VotingEvent.ballotAdded(district.getBallots().size(), ballot)
         );
-
-        journal.addEvent(event);
     }
 
     public VotingResult calculateResult(VotingMethod method) {
@@ -26,7 +25,12 @@ public class Election {
 
         VotingResult result = method.calculate(this);
 
-        journal.addEvent(new VotingEvent("Подсчёт голосов завершён"));
+        journal.addEvent(
+                VotingEvent.resultCalculated(
+                        method.getClass().getSimpleName(),
+                        result.getWinners()
+                )
+        );
 
         return result;
     }
@@ -45,5 +49,9 @@ public class Election {
 
     public String getDistrictName() {
         return district.getName();
+    }
+
+    void restoreEvents(List<VotingEvent> events) {
+        journal.replaceEvents(events);
     }
 }

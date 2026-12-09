@@ -1,5 +1,4 @@
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -7,34 +6,14 @@ public class MajorityMethod implements VotingMethod {
 
     @Override
     public VotingResult calculate(Election election) {
-        Map<Candidate, Integer> scores = new HashMap<>();
-
-        for (Candidate candidate : election.getCandidates()) {
-            scores.put(candidate, 0);
-        }
+        Tally<Candidate> tally = new Tally<>(election.getCandidates());
 
         for (Ballot ballot : election.getBallots()) {
-            Candidate first = ballot.getPreferences().get(0);
-            scores.put(first, scores.get(first) + 1);
+            tally.add(ballot.getPreferences().get(0), 1);
         }
 
-        int maxScore = -1;
-
-        for (Candidate candidate : election.getCandidates()) {
-            int score = scores.get(candidate);
-
-            if (score > maxScore) {
-                maxScore = score;
-            }
-        }
-
-        List<Candidate> winners = new ArrayList<>();
-
-        for (Candidate candidate : election.getCandidates()) {
-            if (scores.get(candidate) == maxScore) {
-                winners.add(candidate);
-            }
-        }
+        Map<Candidate, Integer> scores = tally.asMap();
+        List<Candidate> winners = tally.getLeaders();
 
         List<VotingRound> rounds = new ArrayList<>();
 
