@@ -31,6 +31,20 @@ public class VotingMethodFactory {
         return creator.get();
     }
 
+    public static VotingMethod createByClassName(String className) {
+        for (Supplier<VotingMethod> creator : CREATORS.values()) {
+            VotingMethod method = creator.get();
+
+            if (method.getClass().getSimpleName().equals(className)) {
+                return method;
+            }
+        }
+
+        throw new IllegalArgumentException(
+                "Неизвестный метод голосования: " + className
+        );
+    }
+
     public static List<String> getMethodNames() {
         return new ArrayList<>(CREATORS.keySet());
     }

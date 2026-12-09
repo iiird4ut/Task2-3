@@ -3,6 +3,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Scanner;
 
 public class Main {
@@ -10,27 +11,43 @@ public class Main {
     private static final Path DEFAULT_JSON_PATH =
             Path.of("data", "election.json");
 
+    private static final Path PROTOCOLS_PATH = Path.of("protocols");
+
+    private static final int PROTOCOL_THREADS = 3;
+
+    private static final int SEARCH_THREADS = 4;
+
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
         System.out.println("СИСТЕМА ГОЛОСОВАНИЯ");
         System.out.println("1. Создать новые выборы");
         System.out.println("2. Загрузить выборы из JSON");
+        System.out.println("3. Найти выборы с максимальным расхождением методов");
+        System.out.println("4. Проверить методы на монотонность");
 
-        int action = readInt(scanner, "Выберите действие: ", 1, 2);
+        int action = readInt(scanner, "Выберите действие: ", 1, 4);
+
+        if (action == 4) {
+            checkMonotonicity(scanner);
+            scanner.close();
+            return;
+        }
 
         Election election;
 
         if (action == 1) {
             election = createElection(scanner);
             collectBallots(scanner, election);
-        } else {
+        } else if (action == 2) {
             election = loadElection(scanner);
 
             if (election == null) {
                 scanner.close();
                 return;
             }
+        } else {
+            election = searchElection(scanner);
         }
 
         System.out.println("\nОкруг: " + election.getDistrictName());
@@ -134,19 +151,104 @@ public class Main {
 
         printJournal(election);
 
+        exportProtocols(election);
+
         saveElection(scanner, election);
 
         scanner.close();
     }
 
     private static Election createElection(Scanner scanner) {
+        return new Election("Центральный округ", createCandidates());
+    }
+
+    private static List<Candidate> createCandidates() {
         List<Candidate> candidates = new ArrayList<>();
 
         candidates.add(new Candidate("Александр"));
         candidates.add(new Candidate("Мария"));
         candidates.add(new Candidate("Иван"));
 
-        return new Election("Центральный округ", candidates);
+        return candidates;
+    }
+
+    private static Election searchElection(Scanner scanner) {
+        int voterCount = readInt(
+                scanner,
+                "Введите количество избирателей: ",
+                1,
+                1000
+        );
+
+        int attempts = readInt(
+                scanner,
+                "Введите количество попыток: ",
+                1,
+                100000
+        );
+
+        int seed = readInt(scanner, "Введите seed: ", 0, Integer.MAX_VALUE);
+
+        DivergenceResult result = new DivergenceSearch(
+                createCandidates(),
+                voterCount
+        ).search(seed, attempts, SEARCH_THREADS);
+
+        System.out.println(
+                "\nРасхождение методов: " + result.getDivergence()
+                        + " из " + VotingMethodFactory.getMethodNames().size()
+        );
+        System.out.println("Seed найденного набора: " + result.getSeed());
+
+        return result.getElection();
+    }
+
+    private static void checkMonotonicity(Scanner scanner) {
+        List<Candidate> candidates = createCandidates();
+
+        int voterCount = readInt(
+                scanner,
+                "Введите количество избирателей: ",
+                1,
+                1000
+        );
+
+        int attempts = readInt(
+                scanner,
+                "Введите количество попыток: ",
+                1,
+                10000
+        );
+
+        int seed = readInt(scanner, "Введите seed: ", 0, Integer.MAX_VALUE);
+
+        System.out.println("\nПРОВЕРКА МОНОТОННОСТИ");
+
+        for (String name : VotingMethodFactory.getMethodNames()) {
+            Optional<MonotonicityViolation> violation =
+                    MonotonicityChecker.searchViolation(
+                            VotingMethodFactory.create(name),
+                            candidates,
+                            voterCount,
+                            seed,
+                            attempts
+                    );
+
+            if (violation.isPresent()) {
+                MonotonicityViolation found = violation.get();
+
+                System.out.println(
+                        name + ": нарушение. Победитель "
+                                + found.getWinner().getName()
+                                + " проиграл после повышения в бюллетене №"
+                                + found.getBallotNumber()
+                                + ", новые победители: "
+                                + getWinnerNames(found.getNewWinners())
+                );
+            } else {
+                System.out.println(name + ": нарушений не найдено");
+            }
+        }
     }
 
     private static void collectBallots(
@@ -286,6 +388,26 @@ public class Main {
             System.out.println(
                     "[" + event.getType() + "] "
                             + event.getDescription()
+            );
+        }
+    }
+
+    private static void exportProtocols(Election election) {
+        System.out.println("\nЗАПИСЬ ПРОТОКОЛОВ");
+
+        try {
+            Map<String, Path> files = ProtocolExporter.export(
+                    election,
+                    PROTOCOLS_PATH,
+                    PROTOCOL_THREADS
+            );
+
+            for (Map.Entry<String, Path> entry : files.entrySet()) {
+                System.out.println(entry.getKey() + " — " + entry.getValue());
+            }
+        } catch (IOException | IllegalStateException exception) {
+            System.out.println(
+                    "Не удалось записать протоколы: " + exception.getMessage()
             );
         }
     }

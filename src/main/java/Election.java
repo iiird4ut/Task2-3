@@ -1,4 +1,3 @@
-
 import java.util.List;
 
 public class Election {
@@ -49,6 +48,18 @@ public class Election {
 
     public String getDistrictName() {
         return district.getName();
+    }
+
+    public void addEvent(VotingEvent event) {
+        journal.addEvent(event);
+    }
+
+    public Election replay() {
+        return ElectionReplay.replay(
+                getDistrictName(),
+                getCandidates(),
+                getEvents()
+        );
     }
 
     void restoreEvents(List<VotingEvent> events) {
